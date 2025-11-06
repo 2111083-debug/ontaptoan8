@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="vi">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trò Chơi Đúng - Sai</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 800px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      padding: 40px;
+      margin: 20px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .title {
+      font-size: 36px;
+      font-weight: bold;
+      color: #2d3748;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 18px;
+      color: #718096;
+    }
+
+    .score-board {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 30px;
+      padding: 20px;
+      background: #f7fafc;
+      border-radius: 12px;
+    }
+
+    .score-item {
+      text-align: center;
+    }
+
+    .score-label {
+      font-size: 14px;
+      color: #718096;
+      margin-bottom: 5px;
+    }
+
+    .score-value {
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .correct {
+      color: #48bb78;
+    }
+
+    .incorrect {
+      color: #f56565;
+    }
+
+    .question-card {
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 20px;
+      transition: all 0.3s ease;
+    }
+
+    .question-card.answered-correct {
+      border-color: #48bb78;
+      background: #f0fff4;
+    }
+
+    .question-card.answered-incorrect {
+      border-color: #f56565;
+      background: #fff5f5;
+    }
+
+    .question-number {
+      font-size: 14px;
+      font-weight: bold;
+      color: #667eea;
+      margin-bottom: 10px;
+    }
+
+    .question-text {
+      font-size: 18px;
+      color: #2d3748;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 15px;
+    }
+
+    .answer-btn {
+      flex: 1;
+      padding: 15px 25px;
+      font-size: 18px;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+    }
+
+    .answer-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .answer-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .btn-true {
+      background: #48bb78;
+      color: white;
+    }
+
+    .btn-true:hover:not(:disabled) {
+      background: #38a169;
+    }
+
+    .btn-false {
+      background: #f56565;
+      color: white;
+    }
+
+    .btn-false:hover:not(:disabled) {
+      background: #e53e3e;
+    }
+
+    .result-message {
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: bold;
+      text-align: center;
+      display: none;
+      line-height: 1.4;
+    }
+
+    .result-message.show {
+      display: block;
+    }
+
+    .result-message.correct {
+      background: #c6f6d5;
+      color: #22543d;
+    }
+
+    .result-message.incorrect {
+      background: #fed7d7;
+      color: #742a2a;
+    }
+
+    .explanation {
+      font-weight: normal;
+      font-size: 14px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255,255,255,0.3);
+      font-style: italic;
+    }
+
+    .reset-btn {
+      display: block;
+      margin: 30px auto 0;
+      padding: 15px 40px;
+      font-size: 18px;
+      font-weight: bold;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .reset-btn:hover {
+      background: #5a67d8;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 20px;
+      }
+
+      .title {
+        font-size: 28px;
+      }
+
+      .subtitle {
+        font-size: 16px;
+      }
+
+      .question-text {
+        font-size: 16px;
+      }
+
+      .answer-btn {
+        font-size: 16px;
+        padding: 12px 20px;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="container">
+   <div class="header">
+    <div class="title" id="quiz-title">
+     Trò Chơi Đúng - Sai
+    </div>
+    <div class="subtitle" id="quiz-subtitle">
+     Kiểm tra kiến thức của bạn
+    </div>
+   </div>
+   <div class="score-board">
+    <div class="score-item">
+     <div class="score-label">
+      Đúng
+     </div>
+     <div class="score-value correct" id="correct-count">
+      0
+     </div>
+    </div>
+    <div class="score-item">
+     <div class="score-label">
+      Sai
+     </div>
+     <div class="score-value incorrect" id="incorrect-count">
+      0
+     </div>
+    </div>
+    <div class="score-item">
+     <div class="score-label">
+      Tổng số
+     </div>
+     <div class="score-value" style="color: #667eea;" id="total-count">
+      40
+     </div>
+    </div>
+   </div>
+   <div id="questions-container"></div>
+   <div class="navigation" style="display: flex; justify-content: space-between; align-items: center; margin: 30px 0;"><button class="nav-btn" id="prev-btn" style="padding: 12px 24px; background: #718096; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold;">← Trước</button>
+    <div class="page-info" style="font-size: 16px; font-weight: bold; color: #2d3748;">
+     Trang <span id="current-page">1</span> / <span id="total-pages">10</span>
+    </div><button class="nav-btn" id="next-btn" style="padding: 12px 24px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold;">Tiếp →</button>
+   </div><button class="reset-btn" id="reset-btn">Làm lại</button>
+  </div>
+  <script>
+    const defaultConfig = {
+      quiz_title: "Trò Chơi Đúng - Sai",
+      quiz_subtitle: "Kiểm tra kiến thức của bạn",
+      primary_color: "#667eea",
+      correct_color: "#48bb78",
+      incorrect_color: "#f56565",
+      background_color: "#ffffff",
+      font_family: "Segoe UI"
+    };
+
+    const questions = [
+      // Câu 31
+      { id: 311, text: "Đa thức P(x, y) = x³y + 2x²y² + 5 có bậc là 3.", answer: false, explanation: "Bậc của đa thức là 4 (bậc cao nhất của hạng tử 2x²y²)" },
+      { id: 312, text: "2xy.(3x²y - y²) = 6x³y² - 2xy³.", answer: true, explanation: "Nhân phân phối: 2xy.3x²y = 6x³y² và 2xy.(-y²) = -2xy³" },
+      { id: 313, text: "Với x = -1, y = 2, giá trị của Q(x, y) = x²y - 3xy² là số âm.", answer: false, explanation: "Q(-1,2) = (-1)².2 - 3.(-1).2² = 2 + 12 = 14 > 0. Thực tế là số dương, câu này sai!" },
+      { id: 314, text: "(6x⁴y³) : (2x²y) = 3x²y.", answer: false, explanation: "Kết quả đúng là 3x²y² (6:2=3, x⁴:x²=x², y³:y=y²)" },
+      
+      // Câu 32
+      { id: 321, text: "Đa thức P(x, y) = x²y³ + 4xy + 7 có bậc là 5.", answer: true, explanation: "Bậc cao nhất là của hạng tử x²y³: 2+3=5" },
+      { id: 322, text: "3x²y(2x - y) = 6x³y - 3x²y².", answer: true, explanation: "Nhân phân phối: 3x²y.2x = 6x³y và 3x²y.(-y) = -3x²y²" },
+      { id: 323, text: "Với x = 1, y = -2, giá trị của Q(x, y) = x² + 2xy + y² là 9.", answer: false, explanation: "Q(1,-2) = 1² + 2.1.(-2) + (-2)² = 1 - 4 + 4 = 1" },
+      { id: 324, text: "(9x⁴y²):(3xy) = 3x³y.", answer: true, explanation: "9:3=3, x⁴:x=x³, y²:y=y" },
+      
+      // Câu 33
+      { id: 331, text: "Đa thức M(x, y) = 2x³ + 5x²y + y có bậc là 3.", answer: true, explanation: "Bậc cao nhất là 3 (của hạng tử 2x³ và 5x²y)" },
+      { id: 332, text: "4xy(3x - 2y) = 12x²y - 8xy².", answer: true, explanation: "4xy.3x = 12x²y và 4xy.(-2y) = -8xy²" },
+      { id: 333, text: "Với x = 0, y = 2, giá trị của N(x, y) = x²y + 3y² là 12.", answer: true, explanation: "N(0,2) = 0².2 + 3.2² = 0 + 3.4 = 12" },
+      { id: 334, text: "(10x⁵y³):(5x²y) = 2x³y².", answer: true, explanation: "10:5=2, x⁵:x²=x³, y³:y=y²" },
+      
+      // Câu 34
+      { id: 341, text: "Đa thức A(x, y) = 3x⁴y + 2xy² + 5 có bậc là 5.", answer: true, explanation: "Bậc của hạng tử 3x⁴y là 4+1=5" },
+      { id: 342, text: "xy(5x² - 3y²) = 5x³y - 3xy³.", answer: true, explanation: "xy.5x² = 5x³y và xy.(-3y²) = -3xy³" },
+      { id: 343, text: "Với x = 1, y = 2, giá trị của A(x, y) = 3x⁴y + 2xy² + 5 là 19.", answer: true, explanation: "A(1,2) = 3.1⁴.2 + 2.1.2² + 5 = 6 + 8 + 5 = 19" },
+      { id: 344, text: "(8x³y²):(2xy) = 4x²y.", answer: true, explanation: "8:2=4, x³:x=x², y²:y=y" },
+      
+      // Câu 35
+      { id: 351, text: "Đa thức B(x, y) = 4x²y³ + 3xy² có bậc là 5.", answer: true, explanation: "Bậc của hạng tử 4x²y³ là 2+3=5" },
+      { id: 352, text: "5x²y(2x - y) = 10x³y - 5x²y².", answer: true, explanation: "5x²y.2x = 10x³y và 5x²y.(-y) = -5x²y²" },
+      { id: 353, text: "Với x = -1, y = 1, giá trị của B(x, y) = 4x²y³ + 3xy² là 1.", answer: true, explanation: "B(-1,1) = 4.(-1)².1³ + 3.(-1).1² = 4.1.1 + 3.(-1).1 = 4 - 3 = 1" },
+      { id: 354, text: "(12x⁴y):(3x²) = 4x²y.", answer: true, explanation: "12:3=4, x⁴:x²=x², y không bị chia" },
+      
+      // Câu 36
+      { id: 361, text: "Đa thức P(x, y) = x³y + 2x²y² + 5 có bậc là 4.", answer: true, explanation: "Bậc của hạng tử 2x²y² là 2+2=4" },
+      { id: 362, text: "2xy.(3x²y - y²) = 6x³y - 2xy³.", answer: false, explanation: "Kết quả đúng là 6x³y² - 2xy³ (chú ý y² trong hạng tử đầu)" },
+      { id: 363, text: "Với x = 1, y = 2, giá trị của P(x, y) = x²y + xy² là 6.", answer: true, explanation: "P(1,2) = 1².2 + 1.2² = 2 + 4 = 6" },
+      { id: 364, text: "(6x⁴y³):(2x²y) = 3x²y².", answer: true, explanation: "6:2=3, x⁴:x²=x², y³:y=y²" },
+      
+      // Câu 37
+      { id: 371, text: "Thu thập dữ liệu là bước đầu tiên trong quá trình thống kê.", answer: true, explanation: "Đúng, thu thập dữ liệu là bước đầu tiên" },
+      { id: 372, text: "Sau khi thu thập dữ liệu, ta có thể trình bày chúng bằng biểu đồ để dễ dàng so sánh và nhận xét.", answer: true, explanation: "Biểu đồ giúp trực quan hóa dữ liệu" },
+      { id: 373, text: "Dữ liệu định lượng là những dữ liệu được thể hiện bằng cách gọi tên, sự hơn kém.", answer: false, explanation: "Đó là dữ liệu định tính. Dữ liệu định lượng là số liệu" },
+      { id: 374, text: "Khi điều tra 'số giờ học môn Toán mỗi ngày' của học sinh, dữ liệu thu được là dữ liệu định lượng liên tục.", answer: true, explanation: "Số giờ có thể là số thập phân (1.5 giờ, 2.3 giờ...)" },
+      
+      // Câu 38
+      { id: 381, text: "Dữ liệu chỉ có thể thu thập được bằng cách hỏi trực tiếp mọi người.", answer: false, explanation: "Còn có thể quan sát, đo đạc, từ tài liệu có sẵn..." },
+      { id: 382, text: "Dữ liệu định tính là dữ liệu biểu thị bằng con số, như chiều cao, cân nặng, số học sinh.", answer: false, explanation: "Đó là dữ liệu định lượng. Dữ liệu định tính là tên gọi, phân loại" },
+      { id: 383, text: "Một lớp có 20 học sinh. Khi ghi lại 'số anh chị em ruột' của từng bạn, ta đang thu thập dữ liệu định lượng rời rạc.", answer: true, explanation: "Số anh chị em là số nguyên (0, 1, 2, 3...) - dữ liệu rời rạc" },
+      { id: 384, text: "Khi thu thập dữ liệu, nếu mẫu điều tra đủ lớn và được chọn ngẫu nhiên thì kết quả thống kê sẽ đáng tin cậy hơn.", answer: true, explanation: "Mẫu lớn và ngẫu nhiên giúp kết quả chính xác hơn" },
+      
+      // Câu 39
+      { id: 391, text: "Dữ liệu có thể thu thập được bằng cách hỏi trực tiếp mọi người.", answer: true, explanation: "Đây là một trong những cách thu thập dữ liệu" },
+      { id: 392, text: "Dữ liệu định lượng là dữ liệu biểu thị bằng con số, như chiều cao, cân nặng, số học sinh.", answer: true, explanation: "Dữ liệu định lượng là các giá trị số" },
+      { id: 393, text: "Khi ghi lại 'điểm kiểm tra Toán' của từng học sinh, ta đang thu thập dữ liệu định lượng.", answer: true, explanation: "Điểm số là dữ liệu định lượng" },
+      { id: 394, text: "Dữ liệu thu thập càng nhiều, càng có khả năng cho kết quả thống kê chính xác hơn.", answer: true, explanation: "Mẫu lớn hơn thường cho kết quả chính xác hơn" },
+      
+      // Câu 40
+      { id: 401, text: "Thu thập dữ liệu là bước thứ 2 trong quá trình thống kê.", answer: false, explanation: "Thu thập dữ liệu là bước đầu tiên, không phải bước thứ 2" },
+      { id: 402, text: "Sau khi thu thập dữ liệu, ta có thể trình bày chúng bằng biểu đồ để dễ dàng so sánh và nhận xét.", answer: true, explanation: "Biểu đồ giúp trực quan hóa và phân tích dữ liệu" },
+      { id: 403, text: "Dữ liệu định tính là những dữ liệu được thể hiện bằng cách gọi tên, sự hơn kém.", answer: true, explanation: "Dữ liệu định tính là phân loại, gọi tên (như màu sắc, giới tính...)" },
+      { id: 404, text: "Khi điều tra 'sở thích đọc sách của học sinh', dữ liệu thu được là dữ liệu định tính.", answer: true, explanation: "Sở thích là phân loại (thích/không thích) - dữ liệu định tính" }
+    ];
+
+    let correctCount = 0;
+    let incorrectCount = 0;
+    let currentPage = 1;
+    const questionsPerPage = 4;
+    const totalPages = Math.ceil(questions.length / questionsPerPage);
+
+    function renderQuestions() {
+      const container = document.getElementById('questions-container');
+      container.innerHTML = '';
+
+      const startIndex = (currentPage - 1) * questionsPerPage;
+      const endIndex = startIndex + questionsPerPage;
+      const currentQuestions = questions.slice(startIndex, endIndex);
+
+      currentQuestions.forEach((question, index) => {
+        const globalIndex = startIndex + index;
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `question-${question.id}`;
+
+        card.innerHTML = `
+          <div class="question-number">Câu hỏi ${globalIndex + 1}</div>
+          <div class="question-text">${question.text}</div>
+          <div class="button-group">
+            <button class="answer-btn btn-true" onclick="checkAnswer(${question.id}, true)">
+              ✓ Đúng
+            </button>
+            <button class="answer-btn btn-false" onclick="checkAnswer(${question.id}, false)">
+              ✗ Sai
+            </button>
+          </div>
+          <div class="result-message" id="result-${question.id}"></div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      updatePagination();
+    }
+
+    function updatePagination() {
+      document.getElementById('current-page').textContent = currentPage;
+      document.getElementById('total-pages').textContent = totalPages;
+      
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+      
+      prevBtn.disabled = currentPage === 1;
+      nextBtn.disabled = currentPage === totalPages;
+      
+      prevBtn.style.opacity = currentPage === 1 ? '0.5' : '1';
+      nextBtn.style.opacity = currentPage === totalPages ? '0.5' : '1';
+      prevBtn.style.cursor = currentPage === 1 ? 'not-allowed' : 'pointer';
+      nextBtn.style.cursor = currentPage === totalPages ? 'not-allowed' : 'pointer';
+    }
+
+    function goToPage(page) {
+      if (page >= 1 && page <= totalPages) {
+        currentPage = page;
+        renderQuestions();
+      }
+    }
+
+    function checkAnswer(questionId, userAnswer) {
+      const question = questions.find(q => q.id === questionId);
+      const card = document.getElementById(`question-${questionId}`);
+      const buttons = card.querySelectorAll('.answer-btn');
+      const resultMessage = document.getElementById(`result-${questionId}`);
+
+      buttons.forEach(btn => btn.disabled = true);
+
+      const isCorrect = userAnswer === question.answer;
+
+      if (isCorrect) {
+        correctCount++;
+        card.classList.add('answered-correct');
+        resultMessage.innerHTML = `🎉 Chính xác!<div class="explanation">${question.explanation}</div>`;
+        resultMessage.className = 'result-message correct show';
+      } else {
+        incorrectCount++;
+        card.classList.add('answered-incorrect');
+        resultMessage.innerHTML = `❌ Sai rồi! Đáp án đúng là: ${question.answer ? 'Đúng' : 'Sai'}<div class="explanation">${question.explanation}</div>`;
+        resultMessage.className = 'result-message incorrect show';
+      }
+
+      updateScoreBoard();
+    }
+
+    function updateScoreBoard() {
+      document.getElementById('correct-count').textContent = correctCount;
+      document.getElementById('incorrect-count').textContent = incorrectCount;
+    }
+
+    function resetQuiz() {
+      correctCount = 0;
+      incorrectCount = 0;
+      currentPage = 1;
+      updateScoreBoard();
+      renderQuestions();
+    }
+
+    document.getElementById('reset-btn').addEventListener('click', resetQuiz);
+    document.getElementById('prev-btn').addEventListener('click', () => goToPage(currentPage - 1));
+    document.getElementById('next-btn').addEventListener('click', () => goToPage(currentPage + 1));
+
+    async function onConfigChange(config) {
+      const titleElement = document.getElementById('quiz-title');
+      const subtitleElement = document.getElementById('quiz-subtitle');
+      const customFont = config.font_family || defaultConfig.font_family;
+
+      titleElement.textContent = config.quiz_title || defaultConfig.quiz_title;
+      subtitleElement.textContent = config.quiz_subtitle || defaultConfig.quiz_subtitle;
+
+      titleElement.style.fontFamily = `${customFont}, 'Segoe UI', sans-serif`;
+      subtitleElement.style.fontFamily = `${customFont}, 'Segoe UI', sans-serif`;
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (value) => {
+              config.font_family = value;
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          },
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["quiz_title", config.quiz_title || defaultConfig.quiz_title],
+          ["quiz_subtitle", config.quiz_subtitle || defaultConfig.quiz_subtitle]
+        ])
+      });
+    }
+
+    renderQuestions();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99a722f8979220ea',t:'MTc2MjQ1ODgwMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
